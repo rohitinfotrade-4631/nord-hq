@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, Mail, User, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import { NordLogo, NordWordmark } from '@/components/NordLogo';
 
 type Mode = 'login' | 'signup';
 
@@ -66,12 +67,11 @@ export default function LoginPage() {
 
       <div className="relative w-full max-w-md space-y-6">
         {/* Brand */}
-        <div className="text-center space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 text-white font-bold text-lg shadow-lg shadow-indigo-500/25">
-            NH
+        <div className="flex flex-col items-center space-y-4">
+          <div className="drop-shadow-[0_0_28px_rgba(139,92,246,0.45)]">
+            <NordLogo size={64} />
           </div>
-          <h1 className="text-xl font-bold tracking-[0.18em] text-white">NORDHQ</h1>
-          <p className="text-sm text-zinc-400">Private Business Operating System</p>
+          <NordWordmark size="md" showSubtitle />
         </div>
 
         {/* Auth Card */}

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useTheme } from './ThemeProvider';
+import { NordLogo } from './NordLogo';
 import type { Profile } from '@/lib/types';
 
 const NAV_ITEMS = [
@@ -89,14 +90,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Brand Header */}
         <div className="flex items-center justify-between px-5 py-5 border-b border-zinc-200/70 dark:border-zinc-800/70">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 text-white shadow-md shadow-indigo-500/20 font-bold text-sm tracking-tight">
-              NH
-            </div>
+            <NordLogo size={36} className="shrink-0 drop-shadow-[0_0_12px_rgba(139,92,246,0.35)]" />
             <div>
-              <span className="block text-xs font-bold tracking-[0.16em] text-zinc-950 dark:text-white">
-                NORDHQ
+              <span className="block text-sm font-extrabold tracking-[0.14em] leading-none">
+                <span className="text-zinc-950 dark:text-white">NORD</span>
+                <span className="text-violet-500">HQ</span>
               </span>
-              <span className="block text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
+              <span className="block mt-1 text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
                 Business OS
               </span>
             </div>
@@ -210,7 +210,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="text-xs font-bold tracking-[0.16em]">NORDHQ</span>
+          <span className="flex items-center gap-2 text-xs font-extrabold tracking-[0.14em]">
+            <NordLogo size={24} />
+            <span>
+              <span className="text-zinc-950 dark:text-white">NORD</span>
+              <span className="text-violet-500">HQ</span>
+            </span>
+          </span>
           <button
             type="button"
             onClick={toggleTheme}
