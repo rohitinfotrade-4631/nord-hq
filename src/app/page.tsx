@@ -132,7 +132,7 @@ export default function OverviewPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Executive Overview</h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Real-time pulse of Nord Byte Labs operations, revenue, and deliverables.
+            Real-time pulse of NORDHQ operations, revenue, and deliverables.
           </p>
         </div>
         <div className="flex items-center gap-2">

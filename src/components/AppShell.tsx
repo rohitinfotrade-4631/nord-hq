@@ -90,11 +90,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center justify-between px-5 py-5 border-b border-zinc-200/70 dark:border-zinc-800/70">
           <Link href="/" className="flex items-center gap-3 group">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 text-white shadow-md shadow-indigo-500/20 font-bold text-sm tracking-tight">
-              NB
+              NH
             </div>
             <div>
               <span className="block text-xs font-bold tracking-[0.16em] text-zinc-950 dark:text-white">
-                NORD BYTE LABS
+                NORDHQ
               </span>
               <span className="block text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
                 Business OS
@@ -210,7 +210,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="text-xs font-bold tracking-[0.16em]">NORD BYTE LABS</span>
+          <span className="text-xs font-bold tracking-[0.16em]">NORDHQ</span>
           <button
             type="button"
             onClick={toggleTheme}

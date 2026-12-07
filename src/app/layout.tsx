@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Nord Byte Labs — Private Business Operating System',
+  title: 'NORDHQ — Private Business Operating System',
   description:
-    'All-in-one private workspace for Nord Byte Labs: CRM, Client Ledgers, Finance, Projects, Notes, Chats, Tasks, Calendar & Analytics.',
+    'All-in-one private workspace for NORDHQ (Nord Byte Labs): CRM, Client Ledgers, Finance, Projects, Notes, Chats, Tasks, Calendar & Analytics.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

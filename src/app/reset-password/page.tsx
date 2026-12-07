@@ -37,7 +37,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900/70 p-8 space-y-6">
         <div>
           <h1 className="text-lg font-bold">Set New Password</h1>
-          <p className="text-xs text-zinc-400 mt-1">Nord Byte Labs Security</p>
+          <p className="text-xs text-zinc-400 mt-1">NORDHQ Security</p>
         </div>
 
         {error && (

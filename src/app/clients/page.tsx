@@ -502,7 +502,7 @@ export default function ClientsPage() {
         open={formOpen}
         onClose={() => setFormOpen(false)}
         title={editingId ? 'Edit Client Profile' : 'Add New Client'}
-        subtitle="Nord Byte Labs CRM Record"
+        subtitle="NORDHQ CRM Record"
         maxWidth="2xl"
       >
         <form onSubmit={handleSaveClient} className="space-y-4">

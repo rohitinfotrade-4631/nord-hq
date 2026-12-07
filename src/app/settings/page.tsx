@@ -66,7 +66,7 @@ export default function SettingsPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Settings & Access Control</h1>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Manage your Nord Byte Labs profile, security, appearance & team RBAC roles.
+          Manage your NORDHQ profile, security, appearance & team RBAC roles.
         </p>
       </div>
 

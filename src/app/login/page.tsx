@@ -77,9 +77,9 @@ export default function LoginPage() {
         {/* Brand */}
         <div className="text-center space-y-2">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 text-white font-bold text-lg shadow-lg shadow-indigo-500/25">
-            NB
+            NH
           </div>
-          <h1 className="text-xl font-bold tracking-[0.18em] text-white">NORD BYTE LABS</h1>
+          <h1 className="text-xl font-bold tracking-[0.18em] text-white">NORDHQ</h1>
           <p className="text-sm text-zinc-400">
             Private Business Operating System
           </p>
