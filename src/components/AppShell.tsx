@@ -49,6 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [todayRemindersCount, setTodayRemindersCount] = useState(0);
 
   const isAuthRoute =
     pathname.startsWith('/login') ||
@@ -58,6 +59,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (isAuthRoute) return;
     const supabase = createClient();
+    const todayIso = new Date().toISOString().slice(0, 10);
+
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
         supabase
@@ -70,7 +73,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           });
       }
     });
-  }, [isAuthRoute]);
+
+    Promise.all([
+      supabase.from('calendar_events').select('*').eq('event_date', todayIso),
+      supabase.from('tasks').select('*').eq('due_date', todayIso),
+    ]).then(([ceRes, tRes]) => {
+      const ceCount = ((ceRes.data as any[]) || []).filter(
+        (x) => !x.completed && x.notify_on_day !== false
+      ).length;
+      const tCount = ((tRes.data as any[]) || []).filter((x) => !x.completed).length;
+      setTodayRemindersCount(ceCount + tCount);
+    });
+  }, [isAuthRoute, pathname]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -136,7 +150,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     active ? 'text-indigo-400 dark:text-indigo-600' : ''
                   }`}
                 />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate flex-1">{item.label}</span>
+                {item.href === '/calendar' && todayRemindersCount > 0 && (
+                  <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white leading-none">
+                    {todayRemindersCount}
+                  </span>
+                )}
               </Link>
             );
           })}

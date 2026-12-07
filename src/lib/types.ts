@@ -241,6 +241,23 @@ export interface DocumentRecord {
   created_at: string;
 }
 
+export type CalendarEventKind = 'Reminder' | 'Schedule' | 'Note';
+
+export interface CalendarEventRecord {
+  id: string;
+  title: string;
+  note?: string | null;
+  kind: CalendarEventKind;
+  priority: TaskPriority;
+  event_date: string;
+  event_time?: string | null;
+  notify_on_day: boolean;
+  completed: boolean;
+  created_by_name?: string | null;
+  updated_by_name?: string | null;
+  created_at: string;
+}
+
 export interface ClientLedgerSummary {
   client: Client;
   totalDeal: number;

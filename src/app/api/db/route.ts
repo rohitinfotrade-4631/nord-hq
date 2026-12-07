@@ -14,6 +14,7 @@ const ALLOWED_TABLES = new Set([
   'chat_messages',
   'tasks',
   'documents',
+  'calendar_events',
 ]);
 
 const JSONB_COLS = new Set(['subtasks', 'checklist', 'links', 'attachments']);
