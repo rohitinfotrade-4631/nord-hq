@@ -52,13 +52,8 @@ export default function SettingsPage() {
     loadSettings();
   };
 
-  const sendPasswordReset = async () => {
-    if (!me?.email) return;
-    const supabase = createClient();
-    await supabase.auth.resetPasswordForEmail(me.email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    setStatusMsg(`Password reset email sent to ${me.email}.`);
+  const sendPasswordReset = () => {
+    window.location.href = '/reset-password';
   };
 
   return (
@@ -115,7 +110,7 @@ export default function SettingsPage() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-2 text-xs font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800"
             >
               <KeyRound className="h-3.5 w-3.5" />
-              Send Password Reset Email
+              Change Password
             </button>
           </div>
         </form>

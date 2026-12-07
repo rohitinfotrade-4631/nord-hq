@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, CheckCircle2 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -21,11 +20,15 @@ export default function ResetPasswordPage() {
       return;
     }
     setLoading(true);
-    const supabase = createClient();
-    const { error: err } = await supabase.auth.updateUser({ password });
+    const res = await fetch('/api/auth/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    });
+    const json = await res.json();
     setLoading(false);
-    if (err) {
-      setError(err.message);
+    if (!res.ok) {
+      setError(json.error || 'Failed to update password.');
     } else {
       setDone(true);
       setTimeout(() => router.push('/'), 1500);
@@ -67,7 +70,9 @@ export default function ResetPasswordPage() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Confirm Password</label>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                Confirm Password
+              </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
                 <input

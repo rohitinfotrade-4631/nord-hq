@@ -2,14 +2,12 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, User, ArrowRight, AlertTriangle, CheckCircle2, Sparkles } from 'lucide-react';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { Lock, Mail, User, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
 
-type Mode = 'login' | 'signup' | 'forgot';
+type Mode = 'login' | 'signup';
 
 export default function LoginPage() {
   const router = useRouter();
-  const configured = isSupabaseConfigured();
 
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
@@ -23,44 +21,25 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setMessage(null);
-
-    if (!configured) {
-      setError('Supabase environment variables are not configured in .env.local yet.');
-      return;
-    }
-
     setLoading(true);
-    const supabase = createClient();
 
     try {
-      if (mode === 'login') {
-        const { error: signInErr } = await supabase.auth.signInWithPassword({
+      const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/signup';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           email: email.trim(),
           password,
-        });
-        if (signInErr) throw signInErr;
-        router.push('/');
-        router.refresh();
-      } else if (mode === 'signup') {
-        const { error: signUpErr } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            data: { full_name: fullName.trim() || 'Nord Byte Member' },
-          },
-        });
-        if (signUpErr) throw signUpErr;
-        setMessage(
-          'Account created! If email confirmation is enabled in Supabase, check your inbox; otherwise you can sign in now.'
-        );
-        setMode('login');
-      } else {
-        const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: `${window.location.origin}/reset-password`,
-        });
-        if (resetErr) throw resetErr;
-        setMessage('Password reset link sent to your email.');
+          fullName: fullName.trim(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || 'Authentication failed');
       }
+      router.push('/');
+      router.refresh();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
@@ -80,31 +59,13 @@ export default function LoginPage() {
             NH
           </div>
           <h1 className="text-xl font-bold tracking-[0.18em] text-white">NORDHQ</h1>
-          <p className="text-sm text-zinc-400">
-            Private Business Operating System
-          </p>
+          <p className="text-sm text-zinc-400">Private Business Operating System</p>
         </div>
-
-        {!configured && (
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 space-y-2">
-            <div className="flex items-center gap-2 font-semibold text-amber-300">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
-              Supabase Setup Required
-            </div>
-            <p className="leading-relaxed text-amber-200/90">
-              Copy <code className="px-1 py-0.5 rounded bg-black/40">.env.local.example</code> to{' '}
-              <code className="px-1 py-0.5 rounded bg-black/40">.env.local</code>, add your{' '}
-              <code className="px-1 py-0.5 rounded bg-black/40">NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
-              <code className="px-1 py-0.5 rounded bg-black/40">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>,
-              and run <code className="px-1 py-0.5 rounded bg-black/40">supabase/schema.sql</code> in your Supabase SQL Editor.
-            </p>
-          </div>
-        )}
 
         {/* Auth Card */}
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 backdrop-blur-xl p-6 sm:p-8 shadow-2xl space-y-6">
           <div className="flex rounded-xl bg-zinc-950 p-1 border border-zinc-800">
-            {(['login', 'signup', 'forgot'] as Mode[]).map((m) => (
+            {(['login', 'signup'] as Mode[]).map((m) => (
               <button
                 key={m}
                 type="button"
@@ -119,7 +80,7 @@ export default function LoginPage() {
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                {m === 'login' ? 'Sign In' : m === 'signup' ? 'Create Account' : 'Reset'}
+                {m === 'login' ? 'Sign In' : 'Create Account'}
               </button>
             ))}
           </div>
@@ -169,33 +130,29 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="founder@nordbytelabs.com"
+                  placeholder="founder@nordhq.com"
                   autoComplete="email"
                   className="w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            {mode !== 'forgot' && (
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
-                  />
-                </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                />
               </div>
-            )}
+            </div>
 
             <button
               type="submit"
@@ -207,9 +164,7 @@ export default function LoginPage() {
                   ? 'Processing...'
                   : mode === 'login'
                   ? 'Access Workspace'
-                  : mode === 'signup'
-                  ? 'Create Admin / Member Account'
-                  : 'Send Reset Link'}
+                  : 'Create Admin / Member Account'}
               </span>
               <ArrowRight className="h-4 w-4" />
             </button>
