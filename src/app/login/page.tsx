@@ -48,9 +48,21 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-50 px-4 py-12 relative overflow-hidden">
-      {/* Subtle Ambient Glow */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-96 w-[640px] rounded-full bg-indigo-600/20 blur-3xl" />
+    <div className="min-h-screen flex items-center justify-center bg-[#06070a] text-zinc-50 px-4 py-12 relative overflow-hidden">
+      {/* Architectural Grid Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_42%,#000_50%,transparent_100%)]"
+      />
+      {/* Layered Studio Lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-48 left-1/2 -translate-x-1/2 h-[420px] w-[760px] rounded-full bg-gradient-to-b from-indigo-500/20 via-violet-500/10 to-transparent blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-48 right-1/4 h-[360px] w-[520px] rounded-full bg-blue-500/10 blur-3xl"
+      />
 
       <div className="relative w-full max-w-md space-y-6">
         {/* Brand */}
@@ -63,7 +75,7 @@ export default function LoginPage() {
         </div>
 
         {/* Auth Card */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 backdrop-blur-xl p-6 sm:p-8 shadow-2xl space-y-6">
+        <div className="rounded-2xl border border-white/10 bg-zinc-900/75 backdrop-blur-2xl p-6 sm:p-8 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.9)] ring-1 ring-inset ring-white/5 space-y-6">
           <div className="flex rounded-xl bg-zinc-950 p-1 border border-zinc-800">
             {(['login', 'signup'] as Mode[]).map((m) => (
               <button
