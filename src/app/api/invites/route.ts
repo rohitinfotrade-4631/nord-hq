@@ -36,8 +36,8 @@ export async function POST(req: Request) {
 
     const pool = getPool();
     const res = await pool.query(
-      `insert into public.workspace_invites (workspace_id, token, invited_email, role, invited_by, invited_by_name)
-       values ($1, $2, $3, $4, $5, $6)
+      `insert into public.workspace_invites (workspace_id, token, invited_email, role, invited_by, invited_by_name, expires_at)
+       values ($1, $2, $3, $4, $5, $6, now() + interval '5 days')
        returning *`,
       [session.workspace_id, token, cleanEmail, cleanRole, session.id, session.full_name]
     );

@@ -80,5 +80,29 @@ export function verifySessionToken(token: string | undefined): SessionUser | nul
 export async function getSessionUser(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
-  return verifySessionToken(token);
+  const session = verifySessionToken(token);
+  if (!session) return null;
+
+  // Self-heal older cookies that predate workspace_id
+  if (!session.workspace_id) {
+    try {
+      const { getPool } = await import('./neon-db');
+      const pool = getPool();
+      const res = await pool.query(
+        `select p.active_workspace_id, coalesce(wm.role, p.role) as role
+         from public.profiles p
+         left join public.workspace_members wm
+           on wm.user_id = p.id and wm.workspace_id = p.active_workspace_id
+         where p.id = $1`,
+        [session.id]
+      );
+      if (res.rows[0]?.active_workspace_id) {
+        session.workspace_id = res.rows[0].active_workspace_id;
+        session.role = res.rows[0].role || session.role;
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return session;
 }

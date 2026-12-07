@@ -35,6 +35,8 @@ export default function SettingsPage() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<UserRole>('member');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [latestLink, setLatestLink] = useState<string | null>(null);
 
   const loadSettings = async () => {
     const supabase = createClient();
@@ -84,6 +86,8 @@ export default function SettingsPage() {
 
   const createInvite = async (e: React.FormEvent) => {
     e.preventDefault();
+    setStatusMsg(null);
+    setErrorMsg(null);
     const res = await fetch('/api/invites', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -95,13 +99,28 @@ export default function SettingsPage() {
     const json = await res.json();
     if (res.ok && json.invite) {
       const link = `${window.location.origin}/invite/${json.invite.token}`;
+      setLatestLink(link);
       await navigator.clipboard?.writeText(link).catch(() => {});
       setInviteEmail('');
-      setStatusMsg(`Invite link created & copied to clipboard: ${link}`);
+      setStatusMsg('Invite link generated (valid for 5 days) and copied to clipboard.');
       loadSettings();
     } else {
-      setStatusMsg(json.error || 'Could not create invite.');
+      setErrorMsg(json.error || 'Could not create invite.');
     }
+  };
+
+  const shareInvite = async (link: string) => {
+    const shareText = `Join my NORDHQ workspace (link valid for 5 days): ${link}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'NORDHQ Workspace Invite', text: shareText, url: link });
+        return;
+      } catch {
+        // fallback to clipboard
+      }
+    }
+    await navigator.clipboard?.writeText(shareText);
+    setStatusMsg('Share message + link copied to clipboard.');
   };
 
   const copyInviteLink = async (token: string) => {
@@ -135,6 +154,12 @@ export default function SettingsPage() {
           Invite partners to your shared dashboard, switch workspaces & manage roles.
         </p>
       </div>
+
+      {errorMsg && (
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-400">
+          {errorMsg}
+        </div>
+      )}
 
       {statusMsg && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-600 dark:text-emerald-300 break-all">
@@ -206,6 +231,74 @@ export default function SettingsPage() {
               Generate Invite Link
             </button>
           </form>
+
+          {/* Bottom Shareable Link Box (5-day timeline) */}
+          {(latestLink || invites.some((i) => !i.accepted_at)) && (
+            <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3.5 space-y-2">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-semibold text-indigo-400">
+                  Shareable Invite Link (Valid for 5 days)
+                </span>
+                <span className="text-zinc-400">
+                  {(() => {
+                    const activeInv = invites.find((i) => !i.accepted_at);
+                    return activeInv
+                      ? `Expires ${new Date(activeInv.expires_at).toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })}`
+                      : '5-day timeline';
+                  })()}
+                </span>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  readOnly
+                  value={
+                    latestLink ||
+                    `${typeof window !== 'undefined' ? window.location.origin : ''}/invite/${
+                      invites.find((i) => !i.accepted_at)?.token || ''
+                    }`
+                  }
+                  className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs font-mono text-zinc-200"
+                />
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url =
+                        latestLink ||
+                        `${window.location.origin}/invite/${
+                          invites.find((i) => !i.accepted_at)?.token || ''
+                        }`;
+                      navigator.clipboard?.writeText(url);
+                      setStatusMsg('Invite link copied to clipboard.');
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3 py-1.5 text-xs font-semibold"
+                  >
+                    <Copy className="h-3 w-3" />
+                    Copy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url =
+                        latestLink ||
+                        `${window.location.origin}/invite/${
+                          invites.find((i) => !i.accepted_at)?.token || ''
+                        }`;
+                      shareInvite(url);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 text-indigo-300 px-3 py-1.5 text-xs font-semibold"
+                  >
+                    Share
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {invites.length > 0 && (
             <div className="divide-y divide-zinc-100 dark:divide-zinc-800 pt-2">

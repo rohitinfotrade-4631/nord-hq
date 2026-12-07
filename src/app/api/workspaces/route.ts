@@ -4,8 +4,8 @@ import { getPool } from '@/lib/neon-db';
 
 export async function GET() {
   const session = await getSessionUser();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session || !session.workspace_id) {
+    return NextResponse.json({ workspaces: [] });
   }
   const pool = getPool();
   const res = await pool.query(
@@ -21,8 +21,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await getSessionUser();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session || !session.workspace_id) {
+    return NextResponse.json({ workspaces: [] });
   }
   const { workspace_id } = await req.json();
   const pool = getPool();
