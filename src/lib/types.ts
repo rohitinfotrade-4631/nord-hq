@@ -5,7 +5,22 @@ export interface Profile {
   email: string;
   full_name: string;
   role: UserRole;
+  active_workspace_id?: string | null;
   avatar_url?: string | null;
+  created_at: string;
+}
+
+export interface WorkspaceInvite {
+  id: string;
+  workspace_id: string;
+  token: string;
+  invited_email?: string | null;
+  role: UserRole;
+  invited_by?: string | null;
+  invited_by_name?: string | null;
+  accepted_by?: string | null;
+  accepted_at?: string | null;
+  expires_at: string;
   created_at: string;
 }
 
@@ -35,6 +50,8 @@ export interface Client {
   deadline?: string | null;
   status: ClientStatus;
   notes?: string | null;
+  created_by_name?: string | null;
+  updated_by_name?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -82,6 +99,8 @@ export interface Project {
   status: ProjectStatus;
   progress: number;
   subtasks: Subtask[];
+  created_by_name?: string | null;
+  updated_by_name?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -107,6 +126,7 @@ export interface Payment {
   is_advance: boolean;
   invoice_number?: string | null;
   notes?: string | null;
+  created_by_name?: string | null;
   created_at: string;
 }
 
@@ -128,6 +148,7 @@ export interface Expense {
   expense_date: string;
   category: ExpenseCategory;
   notes?: string | null;
+  created_by_name?: string | null;
   created_at: string;
 }
 
@@ -159,6 +180,8 @@ export interface Note {
   links: NoteLink[];
   attachments: NoteAttachment[];
   is_pinned: boolean;
+  created_by_name?: string | null;
+  updated_by_name?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -198,6 +221,8 @@ export interface Task {
   client_id?: string | null;
   project_id?: string | null;
   assigned_to?: string | null;
+  created_by_name?: string | null;
+  updated_by_name?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -212,6 +237,7 @@ export interface DocumentRecord {
   client_id?: string | null;
   project_id?: string | null;
   uploaded_by?: string | null;
+  created_by_name?: string | null;
   created_at: string;
 }
 

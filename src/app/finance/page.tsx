@@ -21,6 +21,7 @@ import {
 } from '@/lib/format';
 import { StatCard } from '@/components/StatCard';
 import { ModalDialog } from '@/components/ModalDialog';
+import { UserAvatarBadge } from '@/components/UserAvatarBadge';
 import type {
   Client,
   Expense,
@@ -415,6 +416,7 @@ export default function FinancePage() {
                   <th className="px-5 py-3.5">Category</th>
                   <th className="px-5 py-3.5">Client</th>
                   <th className="px-5 py-3.5">Method</th>
+                  <th className="px-5 py-3.5">Added By</th>
                   <th className="px-5 py-3.5">Amount</th>
                   <th className="px-5 py-3.5 text-right">Action</th>
                 </tr>
@@ -428,6 +430,9 @@ export default function FinancePage() {
                       {p.client_id ? clientMap.get(p.client_id)?.business_name || '—' : 'Direct'}
                     </td>
                     <td className="px-5 py-3.5">{p.payment_method}</td>
+                    <td className="px-5 py-3.5">
+                      <UserAvatarBadge name={p.created_by_name} />
+                    </td>
                     <td className="px-5 py-3.5 font-semibold text-emerald-600 dark:text-emerald-400">
                       +{formatINR(p.amount)}
                     </td>

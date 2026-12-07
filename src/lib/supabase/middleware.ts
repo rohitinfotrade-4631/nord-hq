@@ -10,6 +10,7 @@ export async function updateSession(request: NextRequest) {
   const isAuthPage =
     pathname.startsWith('/login') ||
     pathname.startsWith('/reset-password') ||
+    pathname.startsWith('/invite') ||
     pathname.startsWith('/auth');
 
   const hasSession = Boolean(request.cookies.get('nordhq_session')?.value);

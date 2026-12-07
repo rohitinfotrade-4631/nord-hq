@@ -16,6 +16,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { formatDate, formatINR } from '@/lib/format';
 import { ModalDialog } from '@/components/ModalDialog';
+import { UserAvatarBadge } from '@/components/UserAvatarBadge';
 import type { Client, DocumentRecord, Project, ProjectStatus, Subtask } from '@/lib/types';
 
 const STATUSES: ProjectStatus[] = [
@@ -296,6 +297,7 @@ export default function ProjectsPage() {
                       <span>{p.progress}%</span>
                       <span>Due {formatDate(p.deadline)}</span>
                     </div>
+                    <UserAvatarBadge name={p.updated_by_name || p.created_by_name} />
                     <select
                       value={p.status}
                       onChange={(e) => moveStatus(p, e.target.value as ProjectStatus)}

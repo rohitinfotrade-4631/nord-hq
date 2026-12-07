@@ -14,6 +14,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { formatDate } from '@/lib/format';
 import { ModalDialog } from '@/components/ModalDialog';
+import { UserAvatarBadge } from '@/components/UserAvatarBadge';
 import type { Client, Project, Task, TaskPriority } from '@/lib/types';
 
 const PRIORITIES: TaskPriority[] = ['Low', 'Medium', 'High', 'Urgent'];
@@ -255,6 +256,7 @@ export default function TasksPage() {
                             Reminder set
                           </span>
                         )}
+                        <UserAvatarBadge name={t.updated_by_name || t.created_by_name} />
                       </div>
                     </div>
                   </div>

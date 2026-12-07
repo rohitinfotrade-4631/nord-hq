@@ -27,18 +27,51 @@ export async function POST(req: Request) {
       );
     }
 
-    const countRes = await pool.query('select count(*)::int as cnt from public.profiles');
-    const role = countRes.rows[0].cnt === 0 ? 'admin' : 'member';
     const passwordHash = hashPassword(cleanPass);
 
+    // 1. Create isolated personal workspace for this uninvited user
+    const wsRes = await pool.query(
+      `insert into public.workspaces (name) values ($1) returning id`,
+      [`${cleanName}'s NORDHQ`]
+    );
+    const workspaceId = wsRes.rows[0].id;
+
+    // 2. Create user profile as admin of their own workspace
     const inserted = await pool.query(
-      `insert into public.profiles (email, full_name, password_hash, role)
-       values ($1, $2, $3, $4)
-       returning id, email, full_name, role`,
-      [cleanEmail, cleanName, passwordHash, role]
+      `insert into public.profiles (email, full_name, password_hash, role, active_workspace_id)
+       values ($1, $2, $3, 'admin', $4)
+       returning id, email, full_name, role, active_workspace_id`,
+      [cleanEmail, cleanName, passwordHash, workspaceId]
+    );
+    const row = inserted.rows[0];
+
+    await pool.query(
+      `update public.workspaces set owner_id = $1 where id = $2`,
+      [row.id, workspaceId]
+    );
+    await pool.query(
+      `insert into public.workspace_members (workspace_id, user_id, role) values ($1, $2, 'admin')`,
+      [workspaceId, row.id]
     );
 
-    const user = inserted.rows[0];
+    // 3. Seed default chat channels for their new workspace
+    await pool.query(
+      `insert into public.chat_channels (workspace_id, name, is_group, description, created_by, created_by_name)
+       values
+         ($1, 'general', true, 'NORDHQ announcements & daily sync', $2, $3),
+         ($1, 'client-ops', true, 'Client onboarding, deliverables & feedback', $2, $3),
+         ($1, 'finance-desk', true, 'Invoices, payments & expense approvals', $2, $3)`,
+      [workspaceId, row.id, cleanName]
+    );
+
+    const user = {
+      id: row.id,
+      email: row.email,
+      full_name: row.full_name,
+      role: 'admin' as const,
+      workspace_id: workspaceId,
+    };
+
     const token = signSessionToken(user);
     const res = NextResponse.json({ user });
     res.cookies.set(SESSION_COOKIE, token, {

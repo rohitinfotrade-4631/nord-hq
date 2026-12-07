@@ -8,6 +8,7 @@ export interface SessionUser {
   email: string;
   full_name: string;
   role: 'admin' | 'member' | 'viewer';
+  workspace_id: string;
 }
 
 function getSecret(): string {
@@ -69,6 +70,7 @@ export function verifySessionToken(token: string | undefined): SessionUser | nul
       email: parsed.email,
       full_name: parsed.full_name,
       role: parsed.role,
+      workspace_id: parsed.workspace_id || '',
     };
   } catch {
     return null;

@@ -37,7 +37,7 @@ interface DbRequest {
 
 export async function POST(req: Request) {
   const session = await getSessionUser();
-  if (!session) {
+  if (!session || !session.workspace_id) {
     return NextResponse.json({ data: null, error: { message: 'Unauthorized' } }, { status: 401 });
   }
 
@@ -48,7 +48,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ data: null, error: { message: 'Invalid table' } }, { status: 400 });
     }
 
-    // RBAC check
     if (body.action !== 'select' && session.role === 'viewer') {
       return NextResponse.json(
         { data: null, error: { message: 'Viewer role is read-only' } },
@@ -59,6 +58,12 @@ export async function POST(req: Request) {
     const pool = getPool();
     const params: unknown[] = [];
     const whereClauses: string[] = [];
+
+    // Enforce workspace isolation
+    if (table !== 'profiles') {
+      params.push(session.workspace_id);
+      whereClauses.push(`workspace_id = $${params.length}`);
+    }
 
     for (const f of body.filters || []) {
       const col = safeIdent(f.col);
@@ -73,11 +78,27 @@ export async function POST(req: Request) {
     const whereSql = whereClauses.length > 0 ? `where ${whereClauses.join(' and ')}` : '';
 
     if (body.action === 'select') {
+      if (table === 'profiles') {
+        // Only return members of the active workspace
+        const memberRes = await pool.query(
+          `select p.id, p.email, p.full_name, wm.role, p.active_workspace_id, p.avatar_url, p.created_at
+           from public.workspace_members wm
+           join public.profiles p on p.id = wm.user_id
+           where wm.workspace_id = $1
+           order by wm.joined_at asc`,
+          [session.workspace_id]
+        );
+        const data = body.single
+          ? memberRes.rows.find((r) =>
+              (body.filters || []).every((f) => f.op !== 'eq' || r[f.col] === f.val)
+            ) || null
+          : memberRes.rows;
+        return NextResponse.json({ data, error: null });
+      }
+
       const cols =
-        table === 'profiles'
-          ? 'id, email, full_name, role, avatar_url, created_at, updated_at'
-          : table === 'documents'
-          ? 'id, name, file_path, file_url, file_size, mime_type, client_id, project_id, uploaded_by, created_at'
+        table === 'documents'
+          ? 'id, name, file_path, file_url, file_size, mime_type, client_id, project_id, uploaded_by, created_by_name, created_at'
           : '*';
 
       const orderParts = (body.orders || []).map(
@@ -94,13 +115,22 @@ export async function POST(req: Request) {
     }
 
     if (body.action === 'insert') {
-      const payload = { ...(body.payload || {}) };
       if (table === 'profiles') {
         return NextResponse.json(
           { data: null, error: { message: 'Use /api/auth/signup' } },
           { status: 403 }
         );
       }
+
+      const payload: Record<string, unknown> = {
+        ...(body.payload || {}),
+        workspace_id: session.workspace_id,
+        created_by: session.id,
+        created_by_name: session.full_name,
+        updated_by: session.id,
+        updated_by_name: session.full_name,
+      };
+
       const cols = Object.keys(payload).map(safeIdent);
       const placeholders: string[] = [];
       for (const col of cols) {
@@ -118,13 +148,28 @@ export async function POST(req: Request) {
     }
 
     if (body.action === 'update') {
-      const payload = { ...(body.payload || {}) };
+      const payload: Record<string, unknown> = { ...(body.payload || {}) };
       if (table === 'profiles') {
         delete payload.password_hash;
-        if (session.role !== 'admin') {
-          delete payload.role;
+        delete payload.active_workspace_id;
+        if (session.role === 'admin' && payload.role) {
+          const idFilter = (body.filters || []).find((f) => f.col === 'id');
+          if (idFilter?.val) {
+            await pool.query(
+              `update public.workspace_members set role = $1 where workspace_id = $2 and user_id = $3`,
+              [payload.role, session.workspace_id, idFilter.val]
+            );
+          }
         }
+        delete payload.role;
+      } else {
+        delete payload.workspace_id;
+        delete payload.created_by;
+        delete payload.created_by_name;
+        payload.updated_by = session.id;
+        payload.updated_by_name = session.full_name;
       }
+
       const cols = Object.keys(payload).map(safeIdent);
       if (cols.length === 0) {
         return NextResponse.json({ data: null, error: null });

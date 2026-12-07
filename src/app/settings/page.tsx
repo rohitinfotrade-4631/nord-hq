@@ -1,16 +1,39 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, User, KeyRound, Sun, Moon, CheckCircle2 } from 'lucide-react';
+import {
+  ShieldCheck,
+  User,
+  KeyRound,
+  Sun,
+  Moon,
+  CheckCircle2,
+  UserPlus,
+  Copy,
+  Trash2,
+  Building2,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useTheme } from '@/components/ThemeProvider';
-import type { Profile, UserRole } from '@/lib/types';
+import { UserAvatarBadge } from '@/components/UserAvatarBadge';
+import type { Profile, UserRole, WorkspaceInvite } from '@/lib/types';
+
+interface WorkspaceRow {
+  id: string;
+  name: string;
+  role: UserRole;
+  is_active: boolean;
+}
 
 export default function SettingsPage() {
   const { theme, toggleTheme } = useTheme();
   const [me, setMe] = useState<Profile | null>(null);
   const [team, setTeam] = useState<Profile[]>([]);
+  const [invites, setInvites] = useState<WorkspaceInvite[]>([]);
+  const [workspaces, setWorkspaces] = useState<WorkspaceRow[]>([]);
   const [fullName, setFullName] = useState('');
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState<UserRole>('member');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const loadSettings = async () => {
@@ -26,10 +49,17 @@ export default function SettingsPage() {
     const list = (profiles as Profile[]) || [];
     setTeam(list);
     if (user) {
-      const mine = list.find((p) => p.id === user.id) || null;
+      const mine = list.find((p) => p.id === user.id) || (user as Profile);
       setMe(mine);
       if (mine) setFullName(mine.full_name);
     }
+
+    const [invRes, wsRes] = await Promise.all([
+      fetch('/api/invites').then((r) => (r.ok ? r.json() : { invites: [] })),
+      fetch('/api/workspaces').then((r) => (r.ok ? r.json() : { workspaces: [] })),
+    ]);
+    setInvites(invRes.invites || []);
+    setWorkspaces(wsRes.workspaces || []);
   };
 
   useEffect(() => {
@@ -52,23 +82,171 @@ export default function SettingsPage() {
     loadSettings();
   };
 
-  const sendPasswordReset = () => {
-    window.location.href = '/reset-password';
+  const createInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/invites', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: inviteEmail.trim() || null,
+        role: inviteRole,
+      }),
+    });
+    const json = await res.json();
+    if (res.ok && json.invite) {
+      const link = `${window.location.origin}/invite/${json.invite.token}`;
+      await navigator.clipboard?.writeText(link).catch(() => {});
+      setInviteEmail('');
+      setStatusMsg(`Invite link created & copied to clipboard: ${link}`);
+      loadSettings();
+    } else {
+      setStatusMsg(json.error || 'Could not create invite.');
+    }
+  };
+
+  const copyInviteLink = async (token: string) => {
+    const link = `${window.location.origin}/invite/${token}`;
+    await navigator.clipboard?.writeText(link);
+    setStatusMsg(`Copied invite link: ${link}`);
+  };
+
+  const revokeInvite = async (id: string) => {
+    await fetch(`/api/invites?id=${id}`, { method: 'DELETE' });
+    setStatusMsg('Invite revoked.');
+    loadSettings();
+  };
+
+  const switchWorkspace = async (wsId: string) => {
+    const res = await fetch('/api/workspaces', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ workspace_id: wsId }),
+    });
+    if (res.ok) {
+      window.location.href = '/';
+    }
   };
 
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Settings & Access Control</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Settings & Team Access</h1>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Manage your NORDHQ profile, security, appearance & team RBAC roles.
+          Invite partners to your shared dashboard, switch workspaces & manage roles.
         </p>
       </div>
 
       {statusMsg && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-600 dark:text-emerald-300">
-          <CheckCircle2 className="h-4 w-4" />
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-600 dark:text-emerald-300 break-all">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
           {statusMsg}
+        </div>
+      )}
+
+      {/* Workspace Switcher */}
+      {workspaces.length > 0 && (
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 space-y-3">
+          <h2 className="text-sm font-semibold flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-violet-500" />
+            Your Workspaces
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {workspaces.map((ws) => (
+              <button
+                key={ws.id}
+                type="button"
+                onClick={() => !ws.is_active && switchWorkspace(ws.id)}
+                className={`rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+                  ws.is_active
+                    ? 'border-violet-500 bg-violet-500/15 text-violet-400'
+                    : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                }`}
+              >
+                {ws.name} ({ws.role}){ws.is_active ? ' • Active' : ''}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Partner Invitations */}
+      {me?.role === 'admin' && (
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 space-y-4">
+          <div>
+            <h2 className="text-sm font-semibold flex items-center gap-2">
+              <UserPlus className="h-4 w-4 text-indigo-500" />
+              Invite Partner to This Dashboard
+            </h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Share the generated link with your partner. Uninvited users only see their own private dashboard.
+            </p>
+          </div>
+
+          <form onSubmit={createInvite} className="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="email"
+              value={inviteEmail}
+              onChange={(e) => setInviteEmail(e.target.value)}
+              placeholder="Partner email (optional — leave blank for any email)"
+              className="flex-1 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs"
+            />
+            <select
+              value={inviteRole}
+              onChange={(e) => setInviteRole(e.target.value as UserRole)}
+              className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs"
+            >
+              <option value="member">Member (Full Access)</option>
+              <option value="admin">Admin (Can Invite)</option>
+              <option value="viewer">Viewer (Read-Only)</option>
+            </select>
+            <button
+              type="submit"
+              className="rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-2 text-xs font-semibold text-white shrink-0"
+            >
+              Generate Invite Link
+            </button>
+          </form>
+
+          {invites.length > 0 && (
+            <div className="divide-y divide-zinc-100 dark:divide-zinc-800 pt-2">
+              {invites.map((inv) => (
+                <div
+                  key={inv.id}
+                  className="flex items-center justify-between gap-3 py-2.5 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">
+                      {inv.invited_email || 'Open Invite Link'} •{' '}
+                      <span className="uppercase text-[10px] text-indigo-400">{inv.role}</span>
+                    </p>
+                    <p className="text-[11px] text-zinc-500">
+                      {inv.accepted_at ? 'Accepted' : 'Pending'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {!inv.accepted_at && (
+                      <button
+                        type="button"
+                        onClick={() => copyInviteLink(inv.token)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 dark:border-zinc-700 px-2.5 py-1 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      >
+                        <Copy className="h-3 w-3" />
+                        Copy Link
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => revokeInvite(inv.id)}
+                      className="rounded-lg p-1.5 text-zinc-400 hover:text-rose-500"
+                      title="Revoke"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -106,7 +284,7 @@ export default function SettingsPage() {
             </button>
             <button
               type="button"
-              onClick={sendPasswordReset}
+              onClick={() => (window.location.href = '/reset-password')}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-2 text-xs font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800"
             >
               <KeyRound className="h-3.5 w-3.5" />
@@ -134,24 +312,22 @@ export default function SettingsPage() {
 
       {/* Team RBAC */}
       <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-indigo-500" />
-              Team & Role-Based Access Control
-            </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Admins can manage roles. Viewers have read-only access enforced by Supabase RLS.
-            </p>
-          </div>
+        <div>
+          <h2 className="text-sm font-semibold flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-indigo-500" />
+            Workspace Members ({team.length})
+          </h2>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Everyone listed here shares this workspace and sees each other&apos;s avatar badge on records.
+          </p>
         </div>
 
         <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
           {team.map((member) => (
             <div key={member.id} className="flex items-center justify-between py-3 text-xs">
-              <div>
-                <p className="font-semibold">{member.full_name}</p>
-                <p className="text-zinc-500">{member.email}</p>
+              <div className="flex items-center gap-3">
+                <UserAvatarBadge name={member.full_name} />
+                <span className="text-zinc-500">{member.email}</span>
               </div>
               {me?.role === 'admin' && member.id !== me.id ? (
                 <select

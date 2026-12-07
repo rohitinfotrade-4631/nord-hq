@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { formatDateTime } from '@/lib/format';
+import { UserAvatarBadge } from '@/components/UserAvatarBadge';
 import type { ChecklistItem, Note, NoteAttachment, NoteLink } from '@/lib/types';
 
 const FOLDERS = [
@@ -246,9 +247,10 @@ export default function NotesPage() {
                   <p className="text-xs font-semibold truncate">{n.title}</p>
                   {n.is_pinned && <Pin className="h-3 w-3 text-amber-500 shrink-0" />}
                 </div>
-                <p className="text-[10px] text-zinc-500 mt-1">
+                <p className="text-[10px] text-zinc-500 mt-1 mb-1.5">
                   {n.folder} • {formatDateTime(n.updated_at)}
                 </p>
+                <UserAvatarBadge name={n.updated_by_name || n.created_by_name} />
               </button>
             ))}
             {filteredNotes.length === 0 && (

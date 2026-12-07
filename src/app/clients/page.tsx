@@ -20,6 +20,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { formatDate, formatDateTime, formatINR, formatBytes } from '@/lib/format';
 import { ModalDialog } from '@/components/ModalDialog';
+import { UserAvatarBadge } from '@/components/UserAvatarBadge';
 import type {
   Client,
   ClientCommunication,
@@ -387,6 +388,7 @@ export default function ClientsPage() {
                 <th className="px-5 py-3.5">Services</th>
                 <th className="px-5 py-3.5">Deal</th>
                 <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5">Updated By</th>
                 <th className="px-5 py-3.5">Deadline</th>
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
@@ -457,6 +459,9 @@ export default function ClientsPage() {
                       <span className="inline-flex rounded-full border border-zinc-200 dark:border-zinc-700 px-2.5 py-0.5 text-xs font-medium">
                         {c.status}
                       </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <UserAvatarBadge name={c.updated_by_name || c.created_by_name} />
                     </td>
                     <td className="px-5 py-4 text-xs text-zinc-500">
                       {formatDate(c.deadline)}

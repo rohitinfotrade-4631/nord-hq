@@ -50,7 +50,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
 
-  const isAuthRoute = pathname.startsWith('/login') || pathname.startsWith('/reset-password');
+  const isAuthRoute =
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/reset-password') ||
+    pathname.startsWith('/invite');
 
   useEffect(() => {
     if (isAuthRoute) return;
