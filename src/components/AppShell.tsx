@@ -22,6 +22,7 @@ import {
   Menu,
   X,
   ShieldCheck,
+  Scale,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useTheme } from './ThemeProvider';
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
   { label: 'Clients', href: '/clients', icon: Users },
   { label: 'Finance & Money', href: '/finance', icon: Wallet },
   { label: 'Client Ledgers', href: '/ledgers', icon: BookOpenCheck },
+  { label: 'Profit Split', href: '/partnership', icon: Scale },
   { label: 'Projects', href: '/projects', icon: FolderKanban },
   { label: 'Notes', href: '/notes', icon: FileText },
   { label: 'Chats', href: '/chats', icon: MessageSquare },

@@ -258,6 +258,35 @@ export interface CalendarEventRecord {
   created_at: string;
 }
 
+export interface SplitCostItem {
+  id: string;
+  label: string;
+  amount: number;
+}
+
+export interface SplitPartnerShare {
+  id: string;
+  name: string;
+  percent: number;
+  payout: number;
+}
+
+export interface PartnershipSplit {
+  id: string;
+  client_id?: string | null;
+  title: string;
+  gross_amount: number;
+  costs: SplitCostItem[];
+  total_costs: number;
+  net_profit: number;
+  partners: SplitPartnerShare[];
+  settled: boolean;
+  notes?: string | null;
+  created_by_name?: string | null;
+  updated_by_name?: string | null;
+  created_at: string;
+}
+
 export interface ClientLedgerSummary {
   client: Client;
   totalDeal: number;

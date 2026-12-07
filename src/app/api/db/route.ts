@@ -15,9 +15,10 @@ const ALLOWED_TABLES = new Set([
   'tasks',
   'documents',
   'calendar_events',
+  'partnership_splits',
 ]);
 
-const JSONB_COLS = new Set(['subtasks', 'checklist', 'links', 'attachments']);
+const JSONB_COLS = new Set(['subtasks', 'checklist', 'links', 'attachments', 'costs', 'partners']);
 
 function safeIdent(name: string): string {
   if (!/^[a-z_][a-z0-9_]*$/.test(name)) {
