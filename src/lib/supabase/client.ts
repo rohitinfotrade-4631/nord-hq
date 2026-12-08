@@ -95,7 +95,16 @@ class QueryBuilder implements PromiseLike<{ data: any; error: any }> {
           payload: this.payload,
         }),
       });
-      return await res.json();
+      const text = await res.text();
+      try {
+        const json = JSON.parse(text);
+        if (!res.ok && !json.error) {
+          return { data: null, error: { message: `Request failed (${res.status})` } };
+        }
+        return json;
+      } catch {
+        return { data: null, error: { message: text || `Request failed (${res.status})` } };
+      }
     } catch (err) {
       return { data: null, error: { message: String(err) } };
     }

@@ -686,6 +686,12 @@ export default function ClientsPage() {
             />
           </div>
 
+          {formError && (
+            <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-xs text-red-400">
+              {formError}
+            </div>
+          )}
+
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
