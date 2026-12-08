@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { AppShell } from '@/components/AppShell';
+import { ShimmerClickFeedback } from '@/components/ShimmerClickFeedback';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     >
       <body className="min-h-full">
         <ThemeProvider>
+          <ShimmerClickFeedback />
           <Suspense fallback={null}>
             <AppShell>{children}</AppShell>
           </Suspense>

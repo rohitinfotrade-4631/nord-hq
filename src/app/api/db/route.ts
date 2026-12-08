@@ -133,6 +133,7 @@ export async function POST(req: Request) {
         updated_by_name: session.full_name,
       };
 
+      const insertParams: unknown[] = [];
       const cols = Object.keys(payload).map(safeIdent);
       const placeholders: string[] = [];
       for (const col of cols) {
@@ -140,11 +141,11 @@ export async function POST(req: Request) {
         if (JSONB_COLS.has(col) && typeof val !== 'string') {
           val = JSON.stringify(val ?? []);
         }
-        params.push(val);
-        placeholders.push(`$${params.length}`);
+        insertParams.push(val);
+        placeholders.push(`$${insertParams.length}`);
       }
       const sql = `insert into public.${table} (${cols.join(', ')}) values (${placeholders.join(', ')}) returning *`;
-      const result = await pool.query(sql, params);
+      const result = await pool.query(sql, insertParams);
       const data = body.single ? result.rows[0] || null : result.rows;
       return NextResponse.json({ data, error: null });
     }

@@ -60,3 +60,35 @@ select:user-invalid,
 textarea:user-invalid {
   border-color: #ef4444;
 }
+
+/* Global button tap & loading shimmer */
+@keyframes nord-btn-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+button.is-shimmering,
+button[type='submit']:disabled {
+  position: relative;
+  overflow: hidden;
+}
+
+button.is-shimmering::after,
+button[type='submit']:disabled::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  animation: nord-btn-shimmer 0.65s ease-out infinite;
+  pointer-events: none;
+}
